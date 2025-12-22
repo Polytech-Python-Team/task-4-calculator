@@ -133,8 +133,16 @@ class Calculator:
 
             else:
                 if token:
-                    output.append(token)
+                    if token == '-' and c == '(':
+                        output.append("0")
+                        while (operators and operators[-1] != '(' and
+                               self.get_priority(operators[-1]) >= self.get_priority('-')):
+                            output.append(operators.pop())
+                        operators.append('-')
+                    else:
+                        output.append(token)
                     token = ""
+
 
                 if c == '(':
                     operators.append(c)
