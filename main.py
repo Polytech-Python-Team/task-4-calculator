@@ -36,15 +36,12 @@ class Calculator:
         elif op == '-':
             return a - b
         elif op == '*':
+            if (a == 0 and math.isinf(b)) or (b == 0 and math.isinf(a)):
+                return float('nan')
             return a * b
         elif op == '/':
             if b == 0:
-                if a == 0:
-                    return float('nan')
-                if a > 0:
-                    return float('inf')
-                if a < 0:
-                    return float('-inf')
+                return float('nan')
             return a / b
         elif op == '^':
             try:
@@ -88,10 +85,7 @@ class Calculator:
             except ValueError:
                 return float('nan')
 
-        try:
-            return float(token)
-        except ValueError:
-            return float('nan')
+        return float(token)
 
     @staticmethod
     def is_valid_expression(expression):
@@ -127,8 +121,8 @@ class Calculator:
             elif c.isdigit() or c == '.' or c == '_' or (c == '-' and token and token[-1] == '-'):
                 token += c
 
-            elif (c == '-' and (i == 0 or expression[i - 1] == '(' or
-                                self.get_priority(expression[i - 1]) > 0)):
+            elif ((c == '-' or c == '+') and (i == 0 or expression[i - 1] == '(' or
+                                              self.get_priority(expression[i - 1]) > 0)):
                 token += c
 
             else:
@@ -142,7 +136,6 @@ class Calculator:
                     else:
                         output.append(token)
                     token = ""
-
 
                 if c == '(':
                     operators.append(c)
@@ -186,7 +179,10 @@ class Calculator:
                     value = self.process_token(token)
                 values.append(value)
 
-        return values[0] if values else float('nan')
+        if len(values) != 1:
+            raise ValueError
+
+        return values[0]
 
     def replace_previous_result(self, expression):
         """'_' -- предыдущий результат"""
@@ -247,12 +243,9 @@ class Calculator:
 
             result = self.evaluate_rpn(rpn)
 
-            if math.isnan(result):
-                print("Ошибка: неверное выражение!")
-            else:
-                print(f"{expression} = {self.format_output(result)}")
-                self.previous_result = result
-                self.has_previous_result = True
+            print(f"{expression} = {self.format_output(result)}")
+            self.previous_result = result
+            self.has_previous_result = True
 
         except Exception as e:
             print("Ошибка: неверное выражение!")
